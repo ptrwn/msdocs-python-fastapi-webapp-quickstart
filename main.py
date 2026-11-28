@@ -1,4 +1,6 @@
+import math
 import os
+import time
 
 import uvicorn
 from fastapi import FastAPI, Form, Request, status
@@ -42,6 +44,16 @@ async def hello(request: Request, name: str = Form(...)):
         return RedirectResponse(
             request.url_for("index"), status_code=status.HTTP_302_FOUND
         )
+
+
+@app.get("/stress")
+def generate_cpu_load(seconds: int = 60):
+    """Generates heavy CPU load for a given number of seconds."""
+    end_time = time.time() + seconds
+    while time.time() < end_time:
+        # Perform continuous floating-point math to spike CPU usage
+        math.sqrt(64 * 64 * 64 * 64 * 64)
+    return {"status": "completed", "duration_seconds": seconds}
 
 
 if __name__ == "__main__":
