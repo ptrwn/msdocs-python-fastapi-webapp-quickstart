@@ -1,3 +1,5 @@
+import os
+
 import uvicorn
 from fastapi import FastAPI, Form, Request, status
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
@@ -27,8 +29,11 @@ async def favicon():
 @app.post("/hello", response_class=HTMLResponse)
 async def hello(request: Request, name: str = Form(...)):
     if name:
+        deployment_slot = os.getenv("APP_ENV", "unknown")
         print("Request for hello page received with name=%s" % name)
-        return templates.TemplateResponse(request, "hello.html", {"name": name})
+        return templates.TemplateResponse(
+            request, "hello.html", {"name": name, "deployment_slot": deployment_slot}
+        )
 
     else:
         print(
